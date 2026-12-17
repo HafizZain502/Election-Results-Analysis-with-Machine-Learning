@@ -1,56 +1,57 @@
-# Election Results Analysis with Machine Learning
+# Evaluating Models on Portugal's 2019 Election Results
 
-This repository contains a comprehensive machine learning project that analyzes the 2019 Portugal legislative election results. The project was completed as part of the Machine Learning course's final assessment and involves the application of various machine learning regression models to predict the final mandates based on real-time election data.
+On election night, how close is the partial count to each party's final seats in a district, and can a model trained on other districts do better than the count itself? This study uses the live results feed from Portugal's 2019 legislative election. The original version (December 2023, a machine-learning course assessment) reported near-perfect scores. The December 2026 re-evaluation explains why those scores were optimistic, then compares a model against the simplest honest baseline: the feed's own running D'Hondt seat allocation.
 
-## Dataset
+This is a retrospective look at one past election night. It is not a validated forecasting method and takes no position on any party.
 
-The dataset used in this project has been sourced from the UCI Machine Learning Repository and provides detailed real-time election results from Portugal's 2019 legislative elections. It features over 10,000 observations and 30 attributes, including the number of votes per party, mandates, and territory information. The dataset can be found [here](https://archive.ics.uci.edu/ml/datasets/Real-time+Election+Results%3A+Portugal+2019).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/seat-error-dark.svg">
+  <img alt="Line chart of mean seat error per party against the share of parishes counted. The running D'Hondt allocation falls from 0.18 seats with under 25% counted to almost zero at 90-100%. A random forest tested on unseen districts is worse at every stage, from 0.26 down to 0.06 seats." src="assets/seat-error-light.svg" width="720">
+</picture>
 
-## Project Structure
+| Parishes counted in the district | Running D'Hondt: mean error (seats) | Running D'Hondt: party results exactly right | Random forest, unseen district: mean error (seats) |
+|---|---|---|---|
+| under 25% | 0.18 | 87% | 0.26 |
+| 25–50% | 0.06 | 95% | 0.12 |
+| 50–75% | 0.05 | 95% | 0.16 |
+| 75–90% | 0.03 | 97% | 0.13 |
+| 90–100% | 0.00 | 99.8% | 0.06 |
 
-The project is structured as follows:
+**Finding:** the running D'Hondt allocation in the feed was closer to the final seats than the model at every stage of the count. With under a quarter of parishes counted, it already matched the final seat count for 87% of party-district rows. The model learned from other districts and did not transfer well to the largest ones; its errors were highest in Lisboa and Porto.
 
-- **Data Preprocessing**: Cleaning the dataset and preparing it for analysis.
-- **Exploratory Data Analysis (EDA)**: Conducting both univariate and multivariate analyses to uncover trends and patterns within the data.
-- **Feature Engineering**: Selecting the most significant features that influence the final mandates.
-- **Model Development**: Building and training six different regression models.
-- **Model Evaluation**: Comparing the models based on Mean Squared Error (MSE), Root Mean Squared Error (RMSE), and R-squared metrics.
-- **Conclusions**: Drawing conclusions from the model evaluations.
+## Why the original scores were near-perfect
 
-## Models Evaluated
+The feed contains up to 54 snapshots per party per territory, and every snapshot carries the same final seat total. In the notebook's random row split, all 403 party-territory pairs in the test rows also appear in the training rows, so the model only had to recognise them. With the same leak and the snapshot-time features used here, a random forest's error drops to 0.008 seats, far better than the live count, and meaningless. The national rows also repeat the district totals.
 
-The following machine learning models were evaluated in this project:
+Method ([`evaluate.py`](evaluate.py)):
 
-- Linear Regression
-- Decision Tree Regressor
-- K-Nearest Neighbors (KNN)
-- Gradient Boosting Regressor
-- Support Vector Machine (SVM)
-- Random Forest Regressor
+- **Unit:** one party in one district at one snapshot; the national aggregate rows are dropped (20,509 rows, 20 districts, 226 seats). The four seats elected abroad are not in the data.
+- **Inputs, all known at the snapshot:** running D'Hondt allocation, seats already confirmed, valid-vote share, share of parishes counted, district size and party.
+- **Validation:** leave one district out, so every prediction is for a district the model never saw.
 
-## Results
+## Historical results (December 2023)
 
-The Decision Tree and Random Forest Regressor models outperformed others, showing near-perfect prediction scores. The SVM model had the least favorable results, indicating potential areas for parameter tuning and model improvement.
+The original notebook reported test R² of 0.99999 for a random forest, 0.99998 for a decision tree, 0.9994 for gradient boosting, 0.994 for linear regression, 0.887 for k-nearest neighbours and 0.285 for an SVM. Those scores came from a random split over label-encoded columns. The forest result replays today. The linear-regression figure does not replay exactly (0.989), because the encoded feature matrix is numerically ill-conditioned. Full table and notes: [docs/historical-results.md](docs/historical-results.md).
 
-## Installation and Usage
+Original files, unchanged: [`Election Results Analysis.ipynb`](Election%20Results%20Analysis.ipynb) and its HTML export [`Election Results Analysis.html`](Election%20Results%20Analysis.html).
 
-Instructions for setting up the project environment and running the Jupyter notebook are provided in the `installation.md` file.
+## Data
 
-## Contributing
+[`portugal.csv`](portugal.csv): 21,643 rows and 28 columns from the [Real-time Election Results: Portugal 2019](https://archive.ics.uci.edu/dataset/513/real+time+election+results+portugal+2019) dataset in the UCI Machine Learning Repository. It records 54 snapshots of the count, taken from 20:10 on 6 October to 00:35 on 7 October 2019, for 20 districts plus the national total and 21 parties or coalitions. Columns include votes, vote shares, blank and null votes, parish counts, results from the previous election (`pre.*`), the running `Hondt` allocation and `FinalMandates`.
 
-We welcome contributions and suggestions! Please open an issue or pull request to propose changes or additions.
+Limitations: one election, 20 districts and a model with default-style settings. Party names are kept as published. Nothing here says how any party or district will vote in future.
 
-## License
+## Reproduce
 
-This project is open-sourced under the MIT License. See the `LICENSE` file for more information.
+```bash
+python -m pip install -r requirements.txt
+python evaluate.py              # writes results/metrics.json (about 20 s)
+python -m pytest -q             # 5 checks, including the random-split leak
+python scripts/make_chart.py    # redraws assets/
+```
 
-## Contact
+Tested with Python 3.14.6, scikit-learn 1.9.0 and pandas 3.0.3.
 
-For any queries or discussions related to this project, please contact Zain at zn_chaudhry@hotmail.com.
+No license file is included in this repository. Questions about reuse: [zainwaheed.com/contact](https://zainwaheed.com/contact/).
 
-## Acknowledgements
-
-- Thanks to UCI Machine Learning Repository for providing the dataset.
-- Gratitude to the instructors and peers of the Machine Learning course for their guidance and support.
-
----
+Course assessment by Hafiz Zain Waheed, re-evaluated in 2026. Thanks to the UCI Machine Learning Repository for publishing the dataset.
