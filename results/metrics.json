@@ -1,0 +1,108 @@
+{
+  "dataset": {
+    "rows": 21643,
+    "district_rows": 20509,
+    "snapshots": 54,
+    "seats_in_data": 226
+  },
+  "historical_replay": {
+    "linear_regression_r2": 0.9893306828916986,
+    "linear_regression_mse": 0.613541786490007,
+    "random_forest_r2": 0.999986304745433,
+    "test_party_districts_also_in_training": "403 of 403",
+    "notebook_reported": {
+      "linear_regression_r2": 0.99434,
+      "linear_regression_mse": 0.3252,
+      "random_forest_r2": 0.99999,
+      "decision_tree_r2": 0.99998
+    }
+  },
+  "leave_one_district_out": {
+    "rows": 20509,
+    "districts": 20,
+    "overall": {
+      "running_dhondt_mae": 0.02730508557218782,
+      "model_mae": 0.09419739285137717,
+      "model_rounded_mae": 0.08683992393583305
+    },
+    "first_quarter_of_count": {
+      "rows": 1676,
+      "running_dhondt_mae": 0.1766109785202864,
+      "model_mae": 0.2632080135171502
+    },
+    "by_counted_share": {
+      "running_dhondt": [
+        {
+          "counted": "under 25%",
+          "rows": 1676,
+          "mae_seats": 0.1766109785202864,
+          "share_exact": 0.8711217183770883
+        },
+        {
+          "counted": "25-50%",
+          "rows": 1575,
+          "mae_seats": 0.059682539682539684,
+          "share_exact": 0.9466666666666667
+        },
+        {
+          "counted": "50-75%",
+          "rows": 1720,
+          "mae_seats": 0.05116279069767442,
+          "share_exact": 0.95
+        },
+        {
+          "counted": "75-90%",
+          "rows": 1756,
+          "mae_seats": 0.02847380410022779,
+          "share_exact": 0.9715261958997722
+        },
+        {
+          "counted": "90-100%",
+          "rows": 13782,
+          "mae_seats": 0.0023218691046292266,
+          "share_exact": 0.9976781308953707
+        }
+      ],
+      "model_leave_one_district_out": [
+        {
+          "counted": "under 25%",
+          "rows": 1676,
+          "mae_seats": 0.2632080135171502,
+          "share_exact": 0.8263723150357996
+        },
+        {
+          "counted": "25-50%",
+          "rows": 1575,
+          "mae_seats": 0.12449786162001777,
+          "share_exact": 0.9117460317460317
+        },
+        {
+          "counted": "50-75%",
+          "rows": 1720,
+          "mae_seats": 0.16343619938491116,
+          "share_exact": 0.8930232558139535
+        },
+        {
+          "counted": "75-90%",
+          "rows": 1756,
+          "mae_seats": 0.12921398837709286,
+          "share_exact": 0.9202733485193622
+        },
+        {
+          "counted": "90-100%",
+          "rows": 13782,
+          "mae_seats": 0.0570790553439559,
+          "share_exact": 0.969598026411261
+        }
+      ]
+    },
+    "same_features_random_row_split_mae": 0.008405893388554466,
+    "worst_districts_model": {
+      "Lisboa": 0.61,
+      "Porto": 0.279,
+      "Setúbal": 0.208,
+      "Braga": 0.175,
+      "Aveiro": 0.174
+    }
+  }
+}
