@@ -66,7 +66,7 @@ def model() -> Pipeline:
                               ("party", OneHotEncoder(handle_unknown="ignore"), ["Party"])])
     return Pipeline([("prep", prep),
                      ("rf", RandomForestRegressor(n_estimators=200, min_samples_leaf=5,
-                                                  random_state=SEED, n_jobs=-1))])
+                                                  random_state=SEED, n_jobs=1))])
 
 
 def historical_replay(df: pd.DataFrame) -> dict:
@@ -77,7 +77,7 @@ def historical_replay(df: pd.DataFrame) -> dict:
     X, y = data.drop(columns=TARGET), data[TARGET]
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=SEED)
     lr = LinearRegression().fit(X_tr, y_tr).predict(X_te)
-    rf = RandomForestRegressor(random_state=0, n_jobs=-1).fit(X_tr, y_tr).predict(X_te)
+    rf = RandomForestRegressor(random_state=0, n_jobs=1).fit(X_tr, y_tr).predict(X_te)
     pairs = set(zip(df.loc[X_te.index, "territoryName"], df.loc[X_te.index, "Party"]))
     train_pairs = set(zip(df.loc[X_tr.index, "territoryName"], df.loc[X_tr.index, "Party"]))
     return {

@@ -73,13 +73,13 @@
         {
           "counted": "25-50%",
           "rows": 1575,
-          "mae_seats": 0.12449786162001777,
+          "mae_seats": 0.12449786162001782,
           "share_exact": 0.9117460317460317
         },
         {
           "counted": "50-75%",
           "rows": 1720,
-          "mae_seats": 0.16343619938491116,
+          "mae_seats": 0.16343619938491113,
           "share_exact": 0.8930232558139535
         },
         {
@@ -96,7 +96,7 @@
         }
       ]
     },
-    "same_features_random_row_split_mae": 0.008405893388554466,
+    "same_features_random_row_split_mae": 0.008405893388554467,
     "worst_districts_model": {
       "Lisboa": 0.61,
       "Porto": 0.279,
