@@ -45,7 +45,7 @@ Limitations: one election, 20 districts and a model with default-style settings.
 
 ```bash
 python -m pip install -r requirements.txt
-python evaluate.py              # writes results/metrics.json (about 20 s)
+python evaluate.py              # writes results/metrics.json (about 1 minute)
 python -m pytest -q             # 5 checks, including the random-split leak
 python scripts/make_chart.py    # redraws assets/
 ```
